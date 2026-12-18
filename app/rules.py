@@ -7,3 +7,6 @@ HANDRAIL_REQUIRED_IF_HEIGHT_GT_CM = 15
 STATUS_COMPLIANT = "compliant"
 STATUS_NON_COMPLIANT = "non_compliant"
 STATUS_MISSING = "missing_measurement"
+ERR_MISSING_INPUT = "missing_input"
+ERR_UNIT_INVALID = "unit_invalid"
+ERR_NOT_FOUND = "not_found"
