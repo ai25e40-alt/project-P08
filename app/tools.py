@@ -11,9 +11,17 @@ DB_PATH = os.path.join(os.path.dirname(__file__), '..', 'data', 'project.db')
 
 def get_segment_data(segment_id: int) -> dict:
     """
-    Retrieve segment measurements from SQLite database.
-    Input: segment_id (int)
-    Output: {"ok": bool, "data": dict|None, "source_rows": list, "error": str|None}
+    Retrieve segment measurements from SQLite database by segment ID.
+
+    Input:
+        segment_id (int): Segment ID (e.g. 1 for S01)
+
+    Output (dict):
+        ok (bool): True if found, False otherwise
+        data (dict|None): Measurement fields (rise_cm, run_cm, clear_width_cm,
+                          threshold_mm, handrail, surface)
+        source_rows (list): Segment IDs used (for NFR-05)
+        error (str|None): Error code if failed (missing_input, not_found)
     """
     if segment_id is None:
         return {"ok": False, "data": None, "source_rows": [], "error": rules.ERR_MISSING_INPUT}
@@ -50,8 +58,20 @@ def get_segment_data(segment_id: int) -> dict:
 
 def calc_slope(rise_cm: float, run_cm: float) -> dict:
     """
-    Calculate ramp slope and compare to standard (<= 8.3%).
-    Input: rise_cm, run_cm (float)
+    Calculate ramp slope percentage and compare to the standard (<= 8.3%).
+
+    Input:
+        rise_cm (float): Height difference in cm (rise)
+        run_cm (float): Horizontal length in cm (run)
+
+    Output (dict):
+        ok (bool): True if calculated, False if input invalid
+        value (float|None): Slope percentage (rounded to 1 decimal)
+        unit (str): "%"
+        is_compliant (bool|None): True if <= 1:12 (8.33%), False otherwise
+        status (str): compliant | non_compliant | missing_measurement
+        source_rows (list): Source rows (empty for calculation)
+        error (str|None): Error code if failed (missing_input)
     """
     if rise_cm is None or run_cm is None:
         return {
